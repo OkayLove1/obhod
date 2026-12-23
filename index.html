@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#070b10">
+  <meta name="color-scheme" content="dark">
+  <title>Обход — панель доступа</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232bb8ff'/%3E%3Cpath d='M32 12l16 7v12c0 10-6.6 18-16 21-9.4-3-16-11-16-21V19l16-7z' fill='none' stroke='%2307120b' stroke-width='4' stroke-linejoin='round'/%3E%3Cpath d='M25 32l5 5 10-11' fill='none' stroke='%2307120b' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+  <script src="telegram-web-app.js"></script>
+</head>
+<body>
+  <!-- SVG-спрайт иконок -->
+  <svg xmlns="http://www.w3.org/2000/svg" class="sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.4-2.9 7.8-7 9-4.1-1.2-7-4.6-7-9V6l7-3z"/></symbol>
+    <symbol id="i-shield-check" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.4-2.9 7.8-7 9-4.1-1.2-7-4.6-7-9V6l7-3z"/><path d="M9 12.2l2.1 2.1 4.1-4.3"/></symbol>
+    <symbol id="i-shield-alert" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.4-2.9 7.8-7 9-4.1-1.2-7-4.6-7-9V6l7-3z"/><path d="M12 8.3v4"/><path d="M12 15.6h.01"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.6 2.2c-.8.5-1.2 1-1.2 1.9"/><path d="M12 16.6h.01"/></symbol>
+    <symbol id="i-wifi-off" viewBox="0 0 24 24"><path d="M3 3l18 18"/><path d="M8.5 13.6a5 5 0 0 1 4.2-1.4"/><path d="M5.2 10.1a10 10 0 0 1 4-2.5"/><path d="M10.8 5.1A10 10 0 0 1 18.8 10"/><path d="M12 19h.01"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/><path d="M6.5 7l.8 12a2 2 0 0 0 2 1.8h5.4a2 2 0 0 0 2-1.8l.8-12"/><path d="M10 11v6M14 11v6"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 5v6h-6"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-6.5 8 6.5"/><path d="M6.5 9.5V19h11V9.5"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17" r="2"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M5 4.5A2.5 2.5 0 0 1 7.5 2H19v15H7.5A2.5 2.5 0 0 0 5 19.5v-15z"/><path d="M5 19.5A2.5 2.5 0 0 0 7.5 22H19v-5"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M10.8 12.2L20 3"/><path d="M16 7l3 3"/><path d="M13.5 9.5l2 2"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11"/><path d="M7.5 11.5L12 16l4.5-4.5"/><path d="M5 20h14"/></symbol>
+    <symbol id="i-server" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="7" rx="2"/><rect x="4" y="13" width="16" height="7" rx="2"/><path d="M8 7.5h.01M8 16.5h.01"/><path d="M12 7.5h4M12 16.5h4"/></symbol>
+    <symbol id="i-zap" viewBox="0 0 24 24"><path d="M13 3L5.5 13.2H11L10 21l7.5-10.2H12L13 3z"/></symbol>
+    <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z"/></symbol>
+    <symbol id="i-database" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6"/><path d="M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.8 2.5 4.2 5.5 4.2 9s-1.4 6.5-4.2 9c-2.8-2.5-4.2-5.5-4.2-9S9.2 5.5 12 3z"/></symbol>
+  </svg>
+
+  <div class="bg-glow" aria-hidden="true"></div>
+
+  <div id="app" class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg class="icon"><use href="#i-shield-check"/></svg>
+        </div>
+        <div>
+          <div class="brand-title">Обход</div>
+          <div class="brand-sub" id="greeting">личная панель доступа</div>
+        </div>
+      </div>
+      <span class="pill"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg>Личное</span>
+    </header>
+
+    <main>
+      <!-- ─────────── ГЛАВНАЯ ─────────── -->
+      <section class="page active" id="page-home" aria-label="Главная">
+        <section class="card status-card" id="statusCard" data-status="checking" aria-live="polite">
+          <div class="orb" aria-hidden="true">
+            <div class="orb-ring"></div>
+            <div class="orb-core">
+              <svg class="icon ic-shield"><use href="#i-shield"/></svg>
+              <svg class="icon ic-check"><use href="#i-shield-check"/></svg>
+              <svg class="icon ic-alert"><use href="#i-shield-alert"/></svg>
+              <svg class="icon ic-help"><use href="#i-help"/></svg>
+              <svg class="icon ic-off"><use href="#i-wifi-off"/></svg>
+            </div>
+          </div>
+          <div class="status-title" id="statusTitle">Проверяем соединение…</div>
+          <div class="status-sub" id="statusSub">Смотрим, через какую страну вы выходите в сеть</div>
+
+          <dl class="status-meta" id="statusMeta" hidden>
+            <div class="meta-row"><dt>IP-адрес</dt><dd id="metaIp">—</dd></div>
+            <div class="meta-row"><dt>Страна</dt><dd id="metaCountry">—</dd></div>
+            <div class="meta-row" id="metaIspRow"><dt>Провайдер</dt><dd id="metaIsp">—</dd></div>
+          </dl>
+
+          <button class="btn btn-ghost" id="checkBtn" type="button" data-action="check" disabled>
+            <svg class="icon spin"><use href="#i-refresh"/></svg><span>Проверяем…</span>
+          </button>
+        </section>
+
+        <div class="section-head">
+          <h2>Лучший сервер</h2>
+          <button class="link-btn" type="button" data-goto="servers">Вся база</button>
+        </div>
+        <div class="card best-card" id="homeBestCard" aria-live="polite"></div>
+
+        <div class="section-head">
+          <h2>Мой доступ</h2>
+          <button class="link-btn" type="button" data-goto="configs">Изменить</button>
+        </div>
+
+        <div class="card config-card" id="homeConfigCard"></div>
+        <div class="actions" id="homeActions"></div>
+
+        <p class="tip">
+          <svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg>
+          <span>Ключи хранятся в вашем Telegram и никуда не отправляются — только в VPN-клиент по вашей команде.</span>
+        </p>
+      </section>
+
+      <!-- ─────────── СЕРВЕРЫ (ОБНОВЛЯЕМАЯ БАЗА) ─────────── -->
+      <section class="page" id="page-servers" aria-label="Серверы">
+        <h2 class="page-title">Серверы</h2>
+        <p class="page-lead">База бесплатных серверов из публичных источников, которая обновляется сама. Каждый сервер реально проверен через туннель: в списке только рабочие, лучшие — сверху.</p>
+
+        <section class="card db-card" id="dbCard" data-state="loading" aria-live="polite">
+          <div class="db-top">
+            <div class="db-badge" aria-hidden="true"><svg class="icon"><use href="#i-database"></use></svg></div>
+            <div class="db-info">
+              <div class="db-title">Проверенные серверы</div>
+              <div class="db-meta" id="dbMeta">Загружаем базу…</div>
+            </div>
+            <button class="icon-btn" id="dbRefreshBtn" type="button" data-action="refresh-db" aria-label="Обновить базу серверов" title="Обновить базу">
+              <svg class="icon" aria-hidden="true"><use href="#i-refresh"/></svg>
+            </button>
+          </div>
+          <div class="db-warning">
+            <svg class="icon" aria-hidden="true"><use href="#i-shield-alert"/></svg>
+            <span>Публичные серверы из открытых источников. Не входите через них в банк и важные аккаунты — используйте для Telegram, YouTube и обхода блокировок. Для постоянной защиты лучше личная подписка или свой сервер.</span>
+          </div>
+        </section>
+
+        <div class="filter-row" id="serverFilters" role="group" aria-label="Фильтр по протоколу" hidden></div>
+        <div class="server-list" id="serverList"></div>
+        <p class="hint">Проверка идёт по-настоящему: TCP-доступность, HTTPS-запрос через туннель sing-box, скорость отклика и страна выхода. База обновляется при открытии приложения и по кнопке «Обновить». «Подключить» копирует ключ и открывает Hiddify; «В мои» сохраняет сервер в личные конфиги.</p>
+      </section>
+
+      <!-- ─────────── КОНФИГИ ─────────── -->
+      <section class="page" id="page-configs" aria-label="Конфиги">
+        <h2 class="page-title">Конфиги</h2>
+        <p class="page-lead">Вставьте ссылку-подписку (<code>https://…</code>) или ключ <code>vless://</code>, <code>trojan://</code>, <code>ss://</code>, <code>vmess://</code>. Активный ключ подставляется в Hiddify одной кнопкой.</p>
+
+        <form class="card form-card" id="addForm" novalidate>
+          <label for="configInput">Ссылка или ключ</label>
+          <textarea id="configInput" rows="3" placeholder="vless://… или https://…" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+          <input id="configName" type="text" placeholder="Название (необязательно)" maxlength="40" autocomplete="off">
+          <div class="form-error" id="formError" role="alert" hidden></div>
+          <button class="btn btn-primary" type="submit">
+            <svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>Сохранить конфиг
+          </button>
+        </form>
+
+        <div class="section-head">
+          <h2>Сохранённые</h2>
+          <span class="count" id="configCount">0</span>
+        </div>
+        <div class="config-list" id="configList"></div>
+        <p class="hint">Хранятся в Telegram CloudStorage и в памяти устройства. Нажмите на карточку, чтобы выбрать активный конфиг.</p>
+      </section>
+
+      <!-- ─────────── ПОМОЩЬ ─────────── -->
+      <section class="page" id="page-help" aria-label="Помощь">
+        <h2 class="page-title">Помощь</h2>
+        <p class="page-lead">Коротко о том, как всё устроено и что нажать, чтобы заработало.</p>
+
+        <div class="card help-card">
+          <h3><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg>Как это работает</h3>
+          <ul class="bullets">
+            <li><strong>Это панель доступа внутри Telegram.</strong> Она хранит ваши ключи, в один тап передаёт их в VPN-клиент и проверяет, через какую страну вы выходите в сеть.</li>
+            <li><strong>Туннель создаёт отдельное приложение</strong> — Hiddify или v2rayNG. Мини-приложение внутри Telegram по правилам iOS и Android не может само поднять VPN.</li>
+            <li><strong>Без рабочего ключа обход не заработает.</strong> Нужна ссылка-подписка, ключ VLESS/Trojan или свой сервер за границей.</li>
+          </ul>
+        </div>
+
+        <div class="card help-card">
+          <h3><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>Подключение за 4 шага</h3>
+          <ol class="steps">
+            <li><span class="step-num">1</span><div><strong>Установите Hiddify</strong> — бесплатный VPN-клиент для Android и iPhone. Ссылки ниже.</div></li>
+            <li><span class="step-num">2</span><div><strong>Добавьте ключ</strong> во вкладке «Конфиги»: вставьте ссылку и нажмите «Сохранить конфиг». Или выберите готовый сервер во вкладке «Серверы» и нажмите «Подключить» / «В мои».</div></li>
+            <li><span class="step-num">3</span><div><strong>Нажмите «Подключить в Hiddify»</strong> на главной, подтвердите импорт и включите подключение в самом Hiddify.</div></li>
+            <li><span class="step-num">4</span><div><strong>Вернитесь в Telegram.</strong> Статус на главной обновится сам — должна появиться зарубежная страна.</div></li>
+          </ol>
+
+          <div class="install-grid">
+            <a class="btn btn-soft" href="https://apps.apple.com/app/hiddify-proxy-vpn/id6596777532" data-external>App Store<br><span>iPhone</span></a>
+            <a class="btn btn-soft" href="https://play.google.com/store/apps/details?id=app.hiddify.com" data-external>Google Play<br><span>Android</span></a>
+            <a class="btn btn-soft span-2" href="https://github.com/hiddify/hiddify-app/releases/latest/download/Hiddify-Android-universal.apk" data-external>APK напрямую<br><span>Android · GitHub</span></a>
+          </div>
+          <p class="fine">Если Hiddify не открылся сам — нажмите «Скопировать» на главной, откройте Hiddify → «+» → добавьте профиль из буфера обмена.</p>
+        </div>
+
+        <div class="card help-card">
+          <h3><svg class="icon" aria-hidden="true"><use href="#i-key"/></svg>Где взять ключ</h3>
+          <ul class="bullets">
+            <li><strong>Бесплатно:</strong> в самом Hiddify есть встроенные профили WARP и Psiphon — попробуйте их первым делом.</li>
+            <li><strong>Подписка:</strong> подойдёт любой VPN, который даёт ссылку-подписку (<code>https://…</code>) или ключ VLESS / Reality / Trojan.</li>
+            <li><strong>Свой сервер:</strong> VPS за границей + Xray или sing-box (VLESS + Reality). Дольше настраивать, зато стабильно и только для вас.</li>
+            <li><strong>Осторожно:</strong> не вставляйте случайные «бесплатные ключи» из чатов — через них можно потерять аккаунты.</li>
+          </ul>
+        </div>
+
+        <div class="card help-card">
+          <h3><svg class="icon" aria-hidden="true"><use href="#i-server"/></svg>База серверов</h3>
+          <ul class="bullets">
+            <li><strong>Что это.</strong> Вкладка «Серверы» — открытая база бесплатных ключей из публичных источников (подборки конфигов на GitHub, в том числе для России). Её собирает и проверяет отдельный скрипт <code>checker/check-servers.mjs</code>.</li>
+            <li><strong>Как проверяется.</strong> Каждый ключ поднимается через sing-box, через него отправляется реальный HTTPS-запрос, измеряется скорость отклика и определяется страна выхода. В базу попадают только рабочие серверы; серверы с российским выходом — в конце.</li>
+            <li><strong>Лучший сервер</strong> показывается на главной. Кнопка «Подключить» копирует ключ и открывает Hiddify, «В мои» — сохраняет сервер в личные конфиги, чтобы он был под рукой.</li>
+            <li><strong>Обновление.</strong> Файл <code>servers.json</code> рядом с приложением обновляется по расписанию (GitHub Actions) или вручную запуском скрипта. Приложение подхватывает свежую базу само и хранит последнюю копию на устройстве.</li>
+            <li><strong>Осторожно.</strong> Это публичные, не ваши серверы: владелец видит ваш трафик и IP. Не входите через них в банк, госуслуги и важные аккаунты — для этого нужна личная подписка или свой сервер.</li>
+          </ul>
+        </div>
+
+        <div class="card help-card faq">
+          <h3><svg class="icon" aria-hidden="true"><use href="#i-help"/></svg>Частые вопросы</h3>
+          <details>
+            <summary>Почему это не полноценный VPN?</summary>
+            <p>Мини-приложение работает внутри Telegram и не имеет доступа к сетевому стеку телефона: оно не может создать VPN-туннель для всех приложений. Поэтому туннель поднимает Hiddify, а приложение помогает им управлять.</p>
+          </details>
+          <details>
+            <summary>Пишет «VPN не активен», хотя Hiddify включён?</summary>
+            <p>Значит, трафик всё ещё выходит из России. Проверьте, что подключение в Hiddify реально запущено и выбран зарубежный сервер, затем нажмите «Проверить снова».</p>
+          </details>
+          <details>
+            <summary>Где хранятся мои ключи?</summary>
+            <p>В Telegram CloudStorage (привязано к вашему аккаунту) и в памяти устройства. Приложение никуда их не отправляет — только передаёт в Hiddify или v2rayNG по вашей команде.</p>
+          </details>
+          <details>
+            <summary>Android без Hiddify — можно v2rayNG?</summary>
+            <p>Да. Установите <a class="inline-link" href="https://github.com/2dust/v2rayNG/releases/latest" data-external>v2rayNG с GitHub</a> — на главной появится отдельная кнопка для него. На iPhone используйте Hiddify.</p>
+          </details>
+          <details>
+            <summary>Безопасно ли пользоваться серверами из базы?</summary>
+            <p>Для Telegram, YouTube и обычного обхода блокировок — приемлемо, но помните: бесплатный сервер принадлежит не вам, его владелец теоретически видит ваш трафик и IP. Не входите через такие серверы в банк, госуслуги, почту и другие важные аккаунты. Для постоянной защиты используйте личную подписку или свой VPS.</p>
+          </details>
+          <details>
+            <summary>Серверы из базы перестали работать — что делать?</summary>
+            <p>Бесплатные серверы живут недолго: их блокируют или отключают. Нажмите «Обновить» во вкладке «Серверы» — придёт свежая база, где серверы уже перепроверены. Если база давно не обновлялась, запустите проверку скриптом из README или включите GitHub Actions.</p>
+          </details>
+          <details>
+            <summary>Проверка иногда не срабатывает. Почему?</summary>
+            <p>Она обращается к публичным сервисам get.geojs.io, ipinfo.io, ipwho.is, ipapi.co и ipify.org. Если они недоступны, проверьте IP вручную на 2ip.ru.</p>
+          </details>
+        </div>
+
+        <p class="footnote">Версия 1.1 · личная панель доступа</p>
+      </section>
+    </main>
+
+    <nav class="tabbar" aria-label="Разделы">
+      <div class="tabbar-inner" role="tablist">
+        <button class="tab active" type="button" role="tab" aria-selected="true" data-tab="home">
+          <span class="tab-ico"><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg></span>
+          <span>Главная</span>
+        </button>
+        <button class="tab" type="button" role="tab" aria-selected="false" data-tab="servers">
+          <span class="tab-ico"><svg class="icon" aria-hidden="true"><use href="#i-server"/></svg></span>
+          <span>Серверы</span>
+        </button>
+        <button class="tab" type="button" role="tab" aria-selected="false" data-tab="configs">
+          <span class="tab-ico"><svg class="icon" aria-hidden="true"><use href="#i-sliders"/></svg></span>
+          <span>Конфиги</span>
+        </button>
+        <button class="tab" type="button" role="tab" aria-selected="false" data-tab="help">
+          <span class="tab-ico"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg></span>
+          <span>Помощь</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
