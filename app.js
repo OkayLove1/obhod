@@ -928,21 +928,9 @@
     haptic('select');
   }
 
-  async function connectServer(srv, client) {
+  function connectServer(srv, client) {
     if (!srv) return;
-    const label = client === 'v2rayng' ? 'v2rayNG' : 'Hiddify';
-    const link = buildDeepLink(client, srv);
-    // Копируем ключ заранее: если deep-link не сработает, его можно вставить вручную.
-    const copied = await copyText(srv.config);
-    toast(copied ? `Ключ скопирован. Открываем ${label}…` : `Открываем ${label}…`);
-    haptic('medium');
-    setTimeout(() => {
-      try {
-        window.location.href = link;
-      } catch (e) {
-        toast(`Не удалось открыть ${label}. Скопируйте ключ и вставьте вручную.`);
-      }
-    }, 280);
+    attemptConnect(client, srv.config, srv.name || '');
   }
 
   async function addServerToMine(srv) {
@@ -1175,27 +1163,115 @@
     return `${scheme}://${action}?url=${encodeURIComponent(value)}&name=${encodeURIComponent(cfg.name || '')}`;
   }
 
-  async function connectWith(client) {
+  // Открыты ли мы как мини-приложение Telegram (а не как обычная страница в браузере).
+  function isTelegramEnv() {
+    try {
+      if (!tg) return false;
+      if (tg.initData) return true;
+      return !!(tg.platform && tg.platform !== 'unknown');
+    } catch (e) { return false; }
+  }
+
+  // Внутри Telegram перейти по hiddify:// из мини-приложения нельзя: Telegram-овский
+  // WebView не отдаёт чужие схемы системе, и нажатие «Подключить» внешне ничего не делает.
+  // Поэтому открываем в браузере страницу-переходник open.html, а уже из неё система
+  // запускает Hiddify / v2rayNG.
+  function buildRelayUrl(client, link) {
+    try {
+      const u = new URL('open.html', location.href);
+      u.search = '';
+      u.hash = '';
+      u.searchParams.set('app', client === 'v2rayng' ? 'v2rayng' : 'hiddify');
+      u.searchParams.set('to', link);
+      return u.href;
+    } catch (e) { return ''; }
+  }
+
+  function installUrlFor(client) {
+    if (client === 'v2rayng') return 'https://github.com/2dust/v2rayNG/releases/latest';
+    return isIOS
+      ? 'https://apps.apple.com/app/hiddify-proxy-vpn/id6596777532'
+      : 'https://play.google.com/store/apps/details?id=app.hiddify.com';
+  }
+
+  let lastConnect = null;
+
+  function showConnectHint() {
+    const hint = $('#connectHint');
+    if (!hint || !lastConnect) return;
+    const c = lastConnect;
+    const set = (sel, text) => { const el = $(sel); if (el) el.textContent = text; };
+    hint.hidden = false;
+    hint.dataset.state = 'opening';
+    set('#connectHintTitle', `Открываем ${c.label}…`);
+    set('#connectHintText', `Если ${c.label} не открылся: установите его и нажмите «Повторить».`);
+    set('#connectHintRetry', 'Повторить');
+    set('#connectHintInstall', c.client === 'v2rayng' ? 'Скачать v2rayNG' : 'Установить Hiddify');
+    const install = $('#connectHintInstall');
+    if (install) install.dataset.url = installUrlFor(c.client);
+  }
+
+  function markConnectCopied(ok) {
+    const hint = $('#connectHint');
+    if (!hint || hint.hidden || !lastConnect) return;
+    const c = lastConnect;
+    hint.dataset.state = ok ? 'copied' : 'nocopy';
+    const title = $('#connectHintTitle');
+    const text = $('#connectHintText');
+    if (title) title.textContent = ok ? 'Ключ скопирован в буфер обмена' : `Открываем ${c.label}…`;
+    if (text) {
+      text.textContent = ok
+        ? `${c.label} должен открыться сам. Если нет — установите его и добавьте ключ из буфера: «+» → «Добавить из буфера обмена».`
+        : `${c.label} должен открыться сам. Если нет — установите его и нажмите «Повторить»: ключ скопируется ещё раз.`;
+    }
+  }
+
+  function launchClient(client, link, label) {
+    if (isTelegramEnv() && tg && typeof tg.openLink === 'function') {
+      const relay = buildRelayUrl(client, link);
+      if (relay) {
+        try { tg.openLink(relay); return; } catch (e) { /* пробуем напрямую */ }
+      }
+    }
+    // Обычный браузер (не Telegram): схема открывается напрямую.
+    try {
+      window.location.href = link;
+    } catch (e) {
+      toast(`Не удалось открыть ${label}. Установите его и добавьте ключ из буфера обмена.`);
+    }
+  }
+
+  function attemptConnect(client, value, name) {
+    if (!value) return;
+    const label = client === 'v2rayng' ? 'v2rayNG' : 'Hiddify';
+    const link = buildDeepLink(client, { value, name: name || '' });
+    lastConnect = { client, value, name: name || '', label, link };
+    haptic('medium');
+
+    // 1. Копируем ключ прямо в обработчике нажатия — иначе браузер не даст доступ к буферу.
+    let copyPromise;
+    try { copyPromise = copyText(value); } catch (e) { copyPromise = Promise.resolve(false); }
+
+    // 2. Сразу показываем подсказку и запускаем клиент, пока Telegram не «забыл» про нажатие.
+    showConnectHint();
+    launchClient(client, link, label);
+
+    Promise.resolve(copyPromise).then((ok) => {
+      toast(ok ? `Ключ скопирован. Открываем ${label}…` : `Открываем ${label}…`);
+      markConnectCopied(!!ok);
+    }, () => {
+      toast(`Открываем ${label}…`);
+      markConnectCopied(false);
+    });
+  }
+
+  function connectWith(client) {
     const cfg = activeConfig();
     if (!cfg) {
       setTab('configs');
       return;
     }
-    const label = client === 'v2rayng' ? 'v2rayNG' : 'Hiddify';
-    const link = buildDeepLink(client, cfg);
-
-    // Копируем ключ заранее: если deep-link не сработает, его можно вставить вручную.
-    const copied = await copyText(cfg.value);
-    toast(copied ? `Ключ скопирован. Открываем ${label}…` : `Открываем ${label}…`);
-    haptic('medium');
-
-    setTimeout(() => {
-      try {
-        window.location.href = link;
-      } catch (e) {
-        toast(`Не удалось открыть ${label}. Скопируйте ключ и вставьте вручную.`);
-      }
-    }, 280);
+    attemptConnect(client, cfg.value, cfg.name || '');
   }
 
   /* ── Внешние ссылки ──────────────────────────────────── */
@@ -1272,6 +1348,22 @@
       if (connectEl) { connectWith(connectEl.dataset.connect); return; }
     });
 
+    // Подсказка после «Подключить»: кнопки «Повторить», «Установить» и закрытие
+    const hint = $('#connectHint');
+    if (hint) {
+      hint.addEventListener('click', (e) => {
+        const target = e.target instanceof Element ? e.target : null;
+        if (!target) return;
+        if (target.closest('#connectHintClose')) { hint.hidden = true; return; }
+        if (target.closest('#connectHintRetry')) {
+          if (lastConnect) attemptConnect(lastConnect.client, lastConnect.value, lastConnect.name);
+          return;
+        }
+        const inst = target.closest('#connectHintInstall');
+        if (inst) openExternal(inst.dataset.url || installUrlFor(lastConnect ? lastConnect.client : 'hiddify'));
+      });
+    }
+
     // Клики и клавиатура в списке конфигов
     const list = $('#configList');
     if (list) {
@@ -1327,6 +1419,18 @@
       try { tg.onEvent('backButtonClicked', () => setTab('home')); } catch (e) { /* ignore */ }
     }
   }
+
+  /* ── Видимое сообщение, если в приложении случился сбой ── */
+  window.addEventListener('error', (e) => {
+    try {
+      if ($('.fatal-note')) return;
+      const note = document.createElement('div');
+      note.className = 'fatal-note';
+      note.setAttribute('role', 'alert');
+      note.textContent = 'Сбой в приложении: ' + ((e && e.message) || 'неизвестная ошибка') + '. Закройте и откройте «Обход» заново.';
+      document.body.appendChild(note);
+    } catch (err) { /* ignore */ }
+  });
 
   /* ── Инициализация ───────────────────────────────────── */
   function initTelegram() {

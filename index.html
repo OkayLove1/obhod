@@ -261,6 +261,17 @@
     </nav>
   </div>
 
+  <!-- Подсказка после «Подключить»: остаётся на экране, даже если VPN-клиент не открылся -->
+  <div id="connectHint" class="connect-hint" role="status" aria-live="polite" hidden>
+    <button class="connect-hint-close" id="connectHintClose" type="button" aria-label="Скрыть подсказку">&times;</button>
+    <div class="connect-hint-title" id="connectHintTitle">Открываем Hiddify…</div>
+    <p class="connect-hint-text" id="connectHintText"></p>
+    <div class="connect-hint-actions">
+      <button class="btn btn-primary btn-sm" id="connectHintRetry" type="button">Повторить</button>
+      <button class="btn btn-soft btn-sm" id="connectHintInstall" type="button">Установить Hiddify</button>
+    </div>
+  </div>
+
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script src="app.js"></script>

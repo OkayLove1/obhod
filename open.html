@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#070b10">
+  <meta name="color-scheme" content="dark">
+  <meta name="robots" content="noindex">
+  <title>Запуск VPN-клиента — Обход</title>
+  <style>
+    :root {
+      --bg: #070b10;
+      --card: #101823;
+      --card-2: #0c141d;
+      --line: rgba(255, 255, 255, 0.08);
+      --text: #eaf1f8;
+      --muted: #8b9bb0;
+      --soft: #5f7189;
+      --accent: #3ee08f;
+      --accent-2: #2bb8ff;
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html, body { margin: 0; padding: 0; background: var(--bg); }
+    body {
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 16px calc(20px + env(safe-area-inset-bottom, 0px));
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: 15px;
+      line-height: 1.5;
+      background:
+        radial-gradient(70% 42% at 50% -6%, rgba(43, 184, 255, 0.18), transparent 70%),
+        radial-gradient(50% 34% at 100% 40%, rgba(124, 92, 255, 0.12), transparent 70%),
+        radial-gradient(55% 36% at 0% 80%, rgba(62, 224, 143, 0.09), transparent 70%),
+        var(--bg);
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap { width: 100%; max-width: 440px; }
+    .card {
+      padding: 24px 18px 18px;
+      border-radius: 22px;
+      background: rgba(16, 24, 35, 0.94);
+      border: 1px solid var(--line);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+      text-align: center;
+    }
+    .logo {
+      width: 58px;
+      height: 58px;
+      margin: 0 auto 12px;
+      display: grid;
+      place-items: center;
+      border-radius: 18px;
+      background: linear-gradient(135deg, rgba(62, 224, 143, 0.18), rgba(43, 184, 255, 0.18));
+      border: 1px solid rgba(62, 224, 143, 0.28);
+      color: var(--accent);
+    }
+    .logo svg {
+      width: 30px;
+      height: 30px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    h1 { margin: 0 0 6px; font-size: 20px; line-height: 1.25; font-weight: 750; letter-spacing: -0.2px; }
+    .lead { margin: 0 0 16px; font-size: 13.5px; line-height: 1.5; color: var(--muted); }
+    .btn {
+      appearance: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      padding: 15px 16px;
+      border: 0;
+      border-radius: 15px;
+      font: inherit;
+      font-size: 15.5px;
+      font-weight: 700;
+      line-height: 1.2;
+      text-decoration: none;
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+      transition: transform 0.12s ease, filter 0.15s ease, background 0.15s ease;
+    }
+    .btn:active { transform: scale(0.975); }
+    .btn-primary {
+      color: #04130d;
+      background: linear-gradient(135deg, #4be3a0 0%, #2bb8ff 100%);
+      box-shadow: 0 10px 26px rgba(46, 213, 150, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    }
+    .btn-primary:active { filter: brightness(0.95); }
+    .btn-soft {
+      margin-top: 10px;
+      color: var(--text);
+      background: var(--card-2);
+      border: 1px solid var(--line);
+      font-size: 14px;
+      padding: 12px 14px;
+    }
+    .fallback {
+      margin-top: 16px;
+      padding-top: 15px;
+      border-top: 1px solid var(--line);
+      text-align: left;
+    }
+    .fallback-title { font-size: 14px; font-weight: 700; color: #ffd27a; }
+    .fallback-text { margin: 6px 0 12px; font-size: 13px; line-height: 1.5; color: var(--muted); }
+    .install { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .install .btn-install {
+      padding: 12px 10px;
+      font-size: 13px;
+      text-align: center;
+      color: var(--text);
+      background: var(--card-2);
+      border: 1px solid var(--line);
+    }
+    .install .btn-install:only-child { grid-column: 1 / -1; }
+    .manual {
+      margin: 12px 0 0;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(62, 224, 143, 0.08);
+      border: 1px solid rgba(62, 224, 143, 0.2);
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: #c9efd9;
+    }
+    .info {
+      margin: 14px 0 0;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(43, 184, 255, 0.08);
+      border: 1px solid rgba(43, 184, 255, 0.2);
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: #cfe6f7;
+      text-align: left;
+    }
+    .fine { margin: 12px 4px 0; text-align: center; font-size: 11.5px; line-height: 1.5; color: var(--soft); }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <section class="card" id="card" data-state="opening" aria-live="polite">
+      <div class="logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.4-2.9 7.8-7 9-4.1-1.2-7-4.6-7-9V6l7-3z"/><path d="M9 12.2l2.1 2.1 4.1-4.3"/></svg>
+      </div>
+      <h1 id="title">Открываем Hiddify…</h1>
+      <p class="lead" id="lead">Сейчас приложение откроется само. Если появится вопрос «Открыть Hiddify?» — подтвердите.</p>
+      <a class="btn btn-primary" id="openBtn" href="#">Открыть Hiddify</a>
+
+      <div class="info" id="info" hidden></div>
+
+      <div class="fallback" id="fallback" hidden>
+        <div class="fallback-title" id="fbTitle">Приложение не открылось автоматически</div>
+        <p class="fallback-text" id="fbText"></p>
+        <div class="install" id="installLinks"></div>
+        <p class="manual" id="fbManual"></p>
+      </div>
+
+      <button class="btn btn-soft" id="backBtn" type="button" hidden>Вернуться в Telegram</button>
+    </section>
+    <p class="fine">Страница только запускает VPN-клиент на вашем устройстве. Ключ передаётся ему напрямую и никуда не отправляется.</p>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+      var $ = function (id) { return document.getElementById(id); };
+      var params = new URLSearchParams(window.location.search || '');
+      var app = params.get('app') === 'v2rayng' ? 'v2rayng' : 'hiddify';
+      var to = params.get('to') || '';
+      var label = app === 'v2rayng' ? 'v2rayNG' : 'Hiddify';
+      var ua = navigator.userAgent || '';
+      var isIOS = /iphone|ipad|ipod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      var isAndroid = /android/i.test(ua);
+      var isMobile = isIOS || isAndroid;
+      var card = $('card');
+      var openBtn = $('openBtn');
+      var fallback = $('fallback');
+      var info = $('info');
+      var backBtn = $('backBtn');
+
+      // Открываем только «свои» схемы — чужую ссылку страница запускать не станет.
+      var schemeOk = false;
+      try {
+        var parsed = new URL(to);
+        var scheme = parsed.protocol.toLowerCase();
+        schemeOk = (app === 'hiddify' && scheme === 'hiddify:') || (app === 'v2rayng' && scheme === 'v2rayng:');
+      } catch (e) { schemeOk = false; }
+
+      var INSTALL = {
+        hiddify: {
+          ios: [
+            { t: 'App Store', h: 'https://apps.apple.com/app/hiddify-proxy-vpn/id6596777532' }
+          ],
+          android: [
+            { t: 'Google Play', h: 'https://play.google.com/store/apps/details?id=app.hiddify.com' },
+            { t: 'APK с GitHub', h: 'https://github.com/hiddify/hiddify-app/releases/latest/download/Hiddify-Android-universal.apk' }
+          ],
+          desktop: [
+            { t: 'Скачать Hiddify с GitHub', h: 'https://github.com/hiddify/hiddify-app/releases/latest' }
+          ]
+        },
+        v2rayng: {
+          ios: [
+            { t: 'Hiddify в App Store', h: 'https://apps.apple.com/app/hiddify-proxy-vpn/id6596777532' }
+          ],
+          android: [
+            { t: 'Скачать v2rayNG с GitHub', h: 'https://github.com/2dust/v2rayNG/releases/latest' }
+          ],
+          desktop: [
+            { t: 'Скачать v2rayNG с GitHub', h: 'https://github.com/2dust/v2rayNG/releases/latest' }
+          ]
+        }
+      };
+
+      function installLinks() {
+        var group = INSTALL[app];
+        return isIOS ? group.ios : (isAndroid ? group.android : group.desktop);
+      }
+
+      function renderInstall() {
+        var box = $('installLinks');
+        box.textContent = '';
+        installLinks().forEach(function (item) {
+          var a = document.createElement('a');
+          a.className = 'btn btn-install';
+          a.href = item.h;
+          a.rel = 'noopener';
+          a.textContent = item.t;
+          box.appendChild(a);
+        });
+      }
+
+      function setState(state) { card.setAttribute('data-state', state); }
+
+      var everHidden = false;
+      var pendingLaunch = false;
+      var timer = 0;
+
+      function showOpening() {
+        setState('opening');
+        $('title').textContent = 'Открываем ' + label + '…';
+        $('lead').textContent = (app === 'v2rayng' && isIOS)
+          ? 'v2rayNG не выпускается для iPhone. Если установлен Hiddify — откроется он; иначе установите Hiddify по кнопке ниже.'
+          : 'Сейчас ' + label + ' откроется сам. Если появится вопрос «Открыть ' + label + '?» — подтвердите.';
+        fallback.hidden = true;
+        info.hidden = true;
+        backBtn.hidden = true;
+      }
+
+      function showOpened() {
+        pendingLaunch = false;
+        everHidden = false;
+        setState('opened');
+        $('title').textContent = label + ' запущен?';
+        $('lead').textContent = 'Возвращайтесь в ' + label + ' и подключитесь. Если приложение не появилось — нажмите кнопку ниже ещё раз.';
+        fallback.hidden = true;
+        info.hidden = true;
+        backBtn.hidden = false;
+      }
+
+      function showFallback() {
+        pendingLaunch = false;
+        everHidden = false;
+        setState('fallback');
+        var wrongPlatform = app === 'v2rayng' && isIOS;
+        $('title').textContent = label + ' не открылся';
+        $('lead').textContent = wrongPlatform
+          ? 'На iPhone v2rayNG не работает — установите Hiddify и вернитесь в «Обход».'
+          : 'Нажмите «Открыть ' + label + '» ещё раз — или установите приложение, если его ещё нет.';
+        $('fbTitle').textContent = wrongPlatform ? 'На iPhone вместо v2rayNG используйте Hiddify' : ('Возможно, ' + label + ' ещё не установлен');
+        $('fbText').textContent = wrongPlatform
+          ? 'v2rayNG выпускается только для Android и компьютеров. Установите Hiddify, а потом вернитесь в «Обход» и нажмите «Подключить в Hiddify».'
+          : 'Установите ' + label + ', затем вернитесь в «Обход» и нажмите «Подключить» ещё раз. Ключ уже лежит в буфере обмена.';
+        renderInstall();
+        $('fbManual').textContent = 'В ' + (wrongPlatform ? 'Hiddify' : label) + ' нажмите «+» → «Добавить из буфера обмена» (Add from clipboard) — профиль добавится без лишних действий.';
+        fallback.hidden = false;
+        info.hidden = true;
+        backBtn.hidden = false;
+      }
+
+      function goBack() {
+        try { window.close(); } catch (e) { /* ignore */ }
+        setTimeout(function () {
+          try { if (history.length > 1) history.back(); } catch (e) { /* ignore */ }
+        }, 120);
+      }
+
+      backBtn.addEventListener('click', goBack);
+
+      if (!schemeOk) {
+        setState('invalid');
+        $('title').textContent = 'Ссылка устарела';
+        $('lead').textContent = 'Вернитесь в «Обход» и нажмите «Подключить» ещё раз — страница откроется заново.';
+        openBtn.hidden = true;
+        return;
+      }
+
+      openBtn.textContent = 'Открыть ' + label;
+      openBtn.setAttribute('href', to);
+      document.title = 'Открываем ' + label + '…';
+      showOpening();
+
+      function attempt() {
+        pendingLaunch = true;
+        try { window.location.href = to; } catch (e) { /* ignore */ }
+      }
+
+      function arm(ms) {
+        clearTimeout(timer);
+        timer = setTimeout(function () {
+          if (document.visibilityState === 'hidden' || everHidden) return;
+          if (card.getAttribute('data-state') === 'opening') showFallback();
+        }, ms);
+      }
+
+      // Клик по кнопке: обычный переход по ссылке, браузер сам запустит приложение.
+      openBtn.addEventListener('click', function () {
+        showOpening();
+        attempt();
+        arm(3500);
+      });
+
+      // Переход по ссылке на установку — значит, приложение не открылось, ждём возврата в меню установки.
+      $('installLinks').addEventListener('click', function () {
+        pendingLaunch = false;
+      });
+
+      document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState === 'hidden') {
+          clearTimeout(timer);
+          if (pendingLaunch) everHidden = true;
+          return;
+        }
+        if (everHidden) {
+          showOpened();
+        } else if (card.getAttribute('data-state') === 'opening') {
+          arm(1500);
+        }
+      });
+
+      // Пробуем открыть сразу, без нажатия
+      attempt();
+      arm(3000);
+    })();
+  </script>
+</body>
+</html>
