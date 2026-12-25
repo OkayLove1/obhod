@@ -1,1 +1,54 @@
+name: Обновить базу серверов
 
+# Каждые 3 часа GitHub сам скачивает источники, проверяет серверы
+# и обновляет servers.json. Мини-приложение подхватывает базу само.
+on:
+  schedule:
+    - cron: '23 */3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-servers
+  cancel-in-progress: false
+
+jobs:
+  update-servers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+
+      - name: Скачать sing-box
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          TAG=$(curl -fsSL -H "Authorization: Bearer ${GH_TOKEN}" -H "Accept: application/vnd.github+json" https://api.github.com/repos/SagerNet/sing-box/releases/latest | jq -r '.tag_name')
+          VER="${TAG#v}"
+          curl -fsSL -o /tmp/sing-box.tar.gz "https://github.com/SagerNet/sing-box/releases/download/${TAG}/sing-box-${VER}-linux-amd64.tar.gz"
+          mkdir -p /tmp/sing-box
+          tar -xzf /tmp/sing-box.tar.gz -C /tmp/sing-box --strip-components=1
+          /tmp/sing-box/sing-box version
+
+      - name: Проверить серверы
+        run: node checker/check-servers.mjs --sing-box /tmp/sing-box/sing-box --out servers.json --max 60 --concurrency 10 --verbose
+
+      - name: Сохранить servers.json
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add servers.json
+          if git diff --cached --quiet; then
+            echo "База не изменилась"
+            exit 0
+          fi
+          git commit -m "Обновление базы серверов [skip ci]"
+          git push
